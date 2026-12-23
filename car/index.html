@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HaoCarAssistant</title><style>body{font-family:sans-serif;background:#111;color:#eee;text-align:center;padding:40px}button{font-size:28px;padding:20px 40px;border-radius:16px}#bar{height:40px;background:#333;margin:30px;border-radius:8px;overflow:hidden}#lvl{height:100%;width:0;background:#4caf50}</style></head>
+<body><h1>🎙️ 麦克风测试</h1><p id="msg">点按钮，允许麦克风，然后说话看绿条</p>
+<button id="btn">开始测试</button><div id="bar"><div id="lvl"></div></div><p id="sr"></p>
+<script>
+btn.onclick=async()=>{try{
+ const s=await navigator.mediaDevices.getUserMedia({audio:true});
+ msg.textContent='✅ 麦克风已通！说话试试';
+ const ctx=new AudioContext(),an=ctx.createAnalyser(),src=ctx.createMediaStreamSource(s);
+ src.connect(an);const d=new Uint8Array(an.frequencyBinCount);
+ (function loop(){an.getByteFrequencyData(d);let v=d.reduce((a,b)=>a+b,0)/d.length;lvl.style.width=Math.min(100,v*2)+'%';requestAnimationFrame(loop)})();
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR){const r=new SR();r.lang='zh-CN';r.continuous=true;r.onresult=e=>{sr.textContent='识别：'+e.results[e.results.length-1][0].transcript};r.start()}
+ else sr.textContent='(浏览器无内置语音识别，需接云端)';
+}catch(e){msg.textContent='❌ '+e.name+': '+e.message}};
+</script></body></html>
